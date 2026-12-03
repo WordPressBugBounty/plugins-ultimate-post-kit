@@ -4,7 +4,7 @@
  * Plugin Name: Ultimate Post Kit
  * Plugin URI: https://postkit.pro/
  * Description: <a href="https://postkit.pro/">Ultimate Post Kit</a> is a packed of post related elementor widgets. This plugin gives you post related widget features for elementor page builder plugin.
- * Version: 4.6.6
+ * Version: 4.6.7
  * Author: BdThemes
  * Author URI: https://bdthemes.com/
  * Text Domain: ultimate-post-kit
@@ -25,7 +25,7 @@ if ( is_admin() ) {
 }
 
 // Some pre define value for easy use
-define( 'BDTUPK_VER', '4.6.6' );
+define( 'BDTUPK_VER', '4.6.7' );
 
 /**
  * Minimum Pro version this Free/Core release is API compatible with.
@@ -101,6 +101,8 @@ if ( ! function_exists( '_is_upk_pro_version_sufficient' ) ) {
 // Helper function here
 require_once ( dirname( __FILE__ ) . '/includes/helper.php' );
 require_once ( dirname( __FILE__ ) . '/includes/security-helpers.php' );
+require_once ( dirname( __FILE__ ) . '/includes/class-shortcode-bracket-guard.php' );
+\UltimatePostKit\Includes\Shortcode_Bracket_Guard::init();
 
 if ( ! _is_upk_pro_activated() ) {
 	require_once BDTUPK_INC_PATH . 'class-pro-widget-map.php';
