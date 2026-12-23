@@ -65,12 +65,22 @@ if ( ! function_exists( 'ultimate_post_kit_escape_shortcode_brackets' ) ) {
 	 * The references are hexadecimal on purpose. Every do_shortcode() pass ends by
 	 * turning &#91; and &#93; back into brackets, and Elementor's element cache
 	 * renders widgets inside such a pass, so decimal ones would run in the next.
+	 * For the same reason brackets that arrive already written as references are
+	 * converted too: decimal or hexadecimal, zero-padded, in either case, or without
+	 * the semicolon (kses adds it).
 	 *
 	 * @param string $text Text from a visitor or user.
 	 * @return string
 	 */
 	function ultimate_post_kit_escape_shortcode_brackets( $text ) {
-		return str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], (string) $text );
+		return (string) preg_replace(
+			[
+				'/\[|&#(?:0*+91(?![0-9])|[xX]0*+5[bB](?![0-9a-fA-F]));?/',
+				'/\]|&#(?:0*+93(?![0-9])|[xX]0*+5[dD](?![0-9a-fA-F]));?/',
+			],
+			[ '&#x5B;', '&#x5D;' ],
+			(string) $text
+		);
 	}
 }
 
@@ -83,13 +93,15 @@ if ( ! function_exists( 'ultimate_post_kit_escape_url_shortcode_brackets' ) ) {
 	 * esc_url() keeps a literal [ and ] in the scheme and host part of a URL, so a
 	 * Website such as http://[gallery] would run the shortcode on every view.
 	 * Entities would not work in an href (esc_url() turns & into &#038;), so the
-	 * brackets become %5B and %5D. Call it before esc_url().
+	 * brackets, literal or already written as references, become %5B and %5D.
+	 * Call it before esc_url(). Pagination links built from the request URL need it
+	 * too: esc_url() keeps their brackets when the query repeats the site address.
 	 *
 	 * @param string $url URL from a user.
 	 * @return string
 	 */
 	function ultimate_post_kit_escape_url_shortcode_brackets( $url ) {
-		return str_replace( [ '[', ']' ], [ '%5B', '%5D' ], (string) $url );
+		return str_replace( [ '&#x5B;', '&#x5D;' ], [ '%5B', '%5D' ], ultimate_post_kit_escape_shortcode_brackets( $url ) );
 	}
 }
 
